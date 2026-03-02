@@ -1,0 +1,126 @@
+networkElements:
+  - id: "oam-node"
+    host: "10.0.1.100"
+    port: 2222
+    protocol: "ssh"
+    username: "admin"
+    password: "password"
+    neType: "nokia-oam"
+    shellPromptRegex: "\\S+@\\S+[#>$]\\s*$"
+    initialCommands: ""
+
+  - id: "bastion"
+    host: "10.0.2.50"
+    port: 2223
+    protocol: "ssh"
+    username: "admin"
+    password: "password"
+    neType: "openshift"
+    shellPromptRegex: "\\$\\s*$"
+
+activityTargetMapping:
+  - pattern: "*OAM*"
+    targetNe: "oam-node"
+  - pattern: "*"
+    targetNe: "bastion"
+
+activitySelection:
+  enabledTypes:
+    - CREATE
+  runPrechecks: true
+  runExecution: true
+  runPostchecks: true
+
+commands:
+  "AUSF_UDM_NRF_HEALTH_PRECHECK":
+    - index: 0
+      description: "Check http2lb pod status"
+      targetNe: "bastion"
+      timeoutMs: 30000
+      validation:
+        enabled: true
+        type: "contains"
+        expression: "Running"
+        negate: false
+        criteria: "Verify pods are Running"
+      extract:
+        POD_NAME: {pattern: "^(\\S+)\\s+Running",  mode: all}
+    - index: 1
+      description: "Ping gateway from http2lb pod"
+      validation:
+        enabled: true
+        type: "contains"
+        expression: "0% packet loss"
+        negate: false
+        criteria: "Gateway should be reachable"
+    - index: 2
+      description: "Check for pods in bad state"
+      validation:
+        enabled: true
+        type: "regex"
+        expression: ".+"
+        negate: true
+        criteria: "No pods in bad state"
+    - index: 3
+      description: "Get http2lb worker node IPs"
+
+  "AUSF_UDM_NRF_REACHIABLITY_PRECHECK":
+    - index: 0
+      description: "Debug into worker node"
+    - index: 1
+      description: "Chroot into host filesystem"
+    - index: 2
+      description: "Find http2lb OAM container ID"
+      extract:
+        POD_ID: "POD_ID=(\\S+)"
+    - index: 3
+      description: "Extracts process ID of the specified pod"
+      extract:
+        PID: "\"pid\":\\s*(\\d+)"
+      validation:
+        enabled: true
+        type: "regex"
+        expression: "\"pid\":\\s*\\d+"
+        negate: false
+        criteria: "process id should be fetched"
+    - index: 4
+      description: "Enter pod network namespace"
+    - index: 5
+      description: "Checks network interfaces"
+    - index: 6
+      description: "Test NRF reachability"
+      validation:
+        enabled: true
+        type: "contains"
+        expression: "Connected"
+        negate: false
+        criteria: "NRF service should be reachable"
+
+  "OAM_AUSF_UDM_NRF_CREATE_REGISTRATION_EXECUTION":
+    - index: 0
+      description: "Enter config mode"
+    - index: 1
+      description: "Create NRF registration entry"
+      validation:
+        enabled: true
+        type: "contains"
+        expression: "Error"
+        negate: true
+        criteria: "No errors during NRF registration"
+    - index: 2
+      description: "Commit configuration"
+      validation:
+        enabled: true
+        type: "contains"
+        expression: "Commit complete"
+        negate: false
+        criteria: "Configuration commit should succeed"
+
+timeouts:
+  connectionTimeoutMs: 30000
+  commandTimeoutMs: 120000
+  commandRetries: 1
+  retryDelayMs: 5000
+
+parallelExecution: false
+maxParallelConnections: 1

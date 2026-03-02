@@ -1,0 +1,1916 @@
+
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>UDM-PRECHECK-REPORT</title>    <style>
+        :root {
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --primary-color: #3b82f6;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-light: #f9fafb;
+            --bg-white: #ffffff;
+            --border-color: #e5e7eb;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 90%;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+                .header h1 {
+            background: linear-gradient(to right,
+                    var(--primary-color) 0%,
+                    #4A98F2 50%,
+                    #3F8DF0 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow-lg);
+            letter-spacing: 1px;
+            font-weight: 700;
+            font-size: 2.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Optional decorative shine animation */
+        .header h1::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -50%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(120deg,
+                    transparent 0%,
+                    rgba(255, 255, 255, 0.4) 50%,
+                    transparent 100%);
+            transform: skewX(-20deg);
+        }
+
+        .header h1:hover::after {
+            animation: shine 1s ease forwards;
+        }
+
+        @keyframes shine {
+            100% {
+                left: 150%;
+            }
+        }
+
+        .metadata {
+            background: var(--bg-white);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .summary {
+            background: var(--bg-white);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .summary h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background: var(--bg-light);
+        }
+
+        .summary-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .summary-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .badge-info {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-color);
+        }
+
+        .badge-validated {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .badge-baseline {
+            background: rgba(107, 114, 128, 0.1);
+            color: var(--text-secondary);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .badge-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-color);
+        }
+
+        .badge-enabled {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .badge-disabled {
+            background: rgba(107, 114, 128, 0.1);
+            color: var(--text-secondary);
+        }
+
+        .search-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .table-container {
+            background: var(--bg-white);
+            border-radius: 0.75rem;
+            overflow: auto;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table thead {
+            background: var(--bg-light);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .table th {
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.875rem;
+        }
+
+        .table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+            font-size: 0.875rem;
+        }
+
+        .table td .output-content {
+            overflow: visible;
+        }
+
+        .table tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        .table tbody tr:hover {
+            background: var(--bg-light);
+        }
+
+        .command-code {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            background: var(--bg-light);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+        }
+
+        .output-toggle {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.375rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .output-toggle:hover {
+            background: #2563eb;
+        }
+
+        .output-content {
+            display: none;
+            white-space: pre;
+            margin-top: 0.75rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 0.5rem;
+            border-left: 4px solid var(--primary-color);
+            overflow-x: auto;
+        }
+
+        .output-content.show {
+            display: block;
+        }
+
+        .output-content pre {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            white-space: pre;
+            overflow-x: auto;
+            margin: 0;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--bg-white);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-light);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .status-icon {
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .status-success .status-icon {
+            background: var(--success-color);
+        }
+
+        .status-warning .status-icon {
+            background: var(--warning-color);
+        }
+
+        .status-error .status-icon {
+            background: var(--error-color);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem 0.5rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            .table {
+                min-width: 1200px;
+            }
+
+            .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+        }
+
+        @media print {
+            .search-container,
+            .actions,
+            .output-toggle {
+                display: none !important;
+            }
+
+            .output-content {
+                display: block !important;
+            }
+
+            body {
+                background: white;
+            }
+
+            .table-container,
+            .metadata,
+            .summary {
+                box-shadow: none;
+                border: 1px solid var(--border-color);
+            }
+        }
+
+        .legend {
+            background: var(--bg-white);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .legend h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            background: var(--bg-light);
+        }
+
+        .legend-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            .legend-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .legend-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+        }
+
+        .na-text {
+            color: var(--text-secondary);
+            font-style: italic;
+            white-space: pre-wrap;
+        }
+                .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 20px 0 10px;
+            color: #333;
+        }
+
+                .summary h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            /* margin-bottom: 2rem; */
+            color: var(--text-primary);
+            text-align: center;
+        }
+
+        .summary-section {
+            background: var(--bg-white);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            /* margin-bottom: 2rem; */
+            /* box-shadow: var(--shadow); */
+        }
+
+        .summary-section h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            /* margin-bottom: 1.5rem; */
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .summary-section h2::before {
+            content: '';
+            width: 4px;
+            height: 1.5rem;
+            border-radius: 2px;
+        }
+
+        .execution-summary h2::before {
+            background: var(--primary-color);
+        }
+
+        .validation-summary h2::before {
+            background: var(--success-color);
+        }
+
+        .card-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        /* ====== CARD BASE DESIGN ====== */
+        .card {
+            --pop-scale: 1.04;
+            --pop-translate: -6px;
+            --pop-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            flex: 1;
+            min-width: 240px;
+            height: 150px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            transition: transform 220ms cubic-bezier(.2, .9, .3, 1),
+                box-shadow 220ms cubic-bezier(.2, .9, .3, 1);
+            transform-origin: center;
+            will-change: transform, box-shadow;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::after {
+            content: "";
+            position: absolute;
+            right: -40px;
+            top: -33%;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            z-index: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .card:hover,
+        .card:focus-visible {
+            transform: translateY(var(--pop-translate)) scale(var(--pop-scale));
+            box-shadow: var(--pop-shadow);
+            z-index: 2;
+            /* lifts above siblings */
+        }
+
+        /* ====== THEME COLORS ====== */
+        .card--default {
+            background: linear-gradient(to right, #72BDCC 0%, #53CDC8 74%, #4CD5C5 83%, #49D8C2 100%);
+        }
+
+        .card--default::after {
+            background: linear-gradient(to right, #69DECE 0%, #5FE7C9 74%, #5CEACA 83%, #55EEC5 100%);
+        }
+
+        .card--success {
+            background: linear-gradient(to right, #7ECF9F 0%, #5DC981 74%, #4FC274 83%, #46B96A 100%);
+        }
+
+        .card--success::after {
+            background: linear-gradient(to right, #70D890 0%, #63DB88 74%, #5BDC82 83%, #53D47A 100%);
+        }
+
+        .card--failed {
+            background: linear-gradient(to right, #E97C7C 0%, #E15C5C 74%, #D94C4C 83%, #CF4343 100%);
+        }
+
+        .card--failed::after {
+            background: linear-gradient(to right, #F08080 0%, #EB6969 74%, #E45E5E 83%, #DB5555 100%);
+        }
+
+        .card--warning {
+            background: linear-gradient(to right, #F4C67D 0%, #F0B95A 74%, #E8AD4A 83%, #E2A23C 100%);
+        }
+
+        .card--warning::after {
+            background: linear-gradient(to right, #F9D18A 0%, #F6C76F 74%, #F1BC5E 83%, #EBB14E 100%);
+        }
+
+        .card--info {
+            background: linear-gradient(to right, #7AB6F9 0%, #5DA4F5 74%, #4A98F2 83%, #3F8DF0 100%);
+        }
+
+        .card--info::after {
+            background: linear-gradient(to right, #8BC1FB 0%, #6EB0F7 74%, #5AA5F4 83%, #4B9BF2 100%);
+        }
+
+        /* ====== CARD CONTENT ====== */
+        .card-content {
+            position: relative;
+            z-index: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px;
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: bolder;
+            color: rgba(255, 255, 255, 0.85);
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            font-size: 15px;
+            margin-top: 2px;
+            color: rgba(255, 255, 255, 0.80);
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .counter {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 45px;
+            font-weight: bold;
+            align-self: flex-end;
+            margin-bottom: 10px;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Layout each metadata item as icon + text stack */
+        .metadata-item {
+            display: flex;
+            align-items: center;
+            /* aligns icon vertically with text stack */
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+        }
+
+        /* Icon styling */
+        .metadata-item .meta-icon {
+            font-size: 1.5rem;
+            /* bigger than text */
+            color: var(--primary-color);
+            flex-shrink: 0;
+            /* prevent icon from shrinking */
+        }
+
+        /* Stack label and value vertically */
+        .metadata-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        /* Value: bigger and bolder */
+        .metadata-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Label: smaller and secondary color */
+        .metadata-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+    </style>
+</head>
+    <body>
+        <div class="container">
+            
+        <header class="header">
+            <h1>PRECHECK Report</h1>
+        </header>
+
+            <div class="metadata">
+  <div class="metadata-item">
+    <span class="meta-icon">📅</span>
+    <div class="metadata-text">
+      <span class="metadata-value">43243634124141</span>
+      <span class="metadata-label">Generated on</span>
+    </div>
+  </div>
+  <div class="metadata-item">
+    <span class="meta-icon">🛒</span>
+    <div class="metadata-text">
+      <span class="metadata-value">12345</span>
+      <span class="metadata-label">MANO Request ID</span>
+    </div>
+  </div>
+  <div class="metadata-item">
+    <span class="meta-icon">🖥️</span>
+    <div class="metadata-text">
+      <span class="metadata-value">AUSF_UDM</span>
+      <span class="metadata-label">Node</span>
+    </div>
+  </div>
+</div>
+            
+            <div class="summary">
+            <h2>Report Summary</h2>
+            <div class="summary-section execution-summary"><h2>Command Execution Summary</h2></div>
+            <div class="card-row">
+                <div class="card card--default">
+                    <div class="card-content">
+                        <div>
+                            <div class="title">Total Commands</div>
+                            <div class="subtitle">🗲 Executed</div>
+                        </div>
+                        <div class="counter">21</div>
+                    </div>
+                </div>
+                <div class="card card--success">
+                    <div class="card-content">
+                        <div>
+                            <div class="title">Command Success</div>
+                            <div class="subtitle">✔ Completed</div>
+                        </div>
+                        <div class="counter">21</div>
+                    </div>
+                </div>
+                <div class="card card--failed">
+                    <div class="card-content">
+                        <div>
+                            <div class="title">Command Failed</div>
+                            <div class="subtitle">✖ Errors</div>
+                        </div>
+                        <div class="counter">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Validation Summary -->
+            <div class="summary-section validation-summary"><h2>Validation Summary</h2></div>
+            <div class="card-row">
+                <div class="card card--default">
+                    <div class="card-content">
+                        <div>
+                            <div class="title">Total Validations</div>
+                            <div class="subtitle">☑ Configured in Template</div>
+                        </div>
+                        <div class="counter">20</div>
+                    </div>
+                </div>
+                <div class="card card--success">
+                    <div class="card-content">
+                        <div>
+                            <div class="title">Validation Success</div>
+                            <div class="subtitle">✔ All Commands</div>
+                        </div>
+                        <div class="counter">15</div>
+                    </div>
+                </div>
+                <div class="card card--failed">
+                    <div class="card-content">
+                        <div>
+                            <div class="title">Validation Failed</div>
+                            <div class="subtitle">✖ Critical Mismatch</div>
+                        </div>
+                        <div class="counter">5</div>
+                    </div>
+                </div>
+                <div class="card card--warning">
+                    <div class="card-content">
+                        <div>
+                            <div class="title">Validation Warnings</div>
+                            <div class="subtitle">⚠︎ Needs Attention</div>
+                        </div>
+                        <div class="counter">0</div>
+                    </div>
+                </div>
+                <div class="card card--info">
+                    <div class="card-content">
+                        <div>
+                            <div class="title">Info Only</div>
+                            <div class="subtitle">ⓘ Only Output Displayed</div>
+                        </div>
+                        <div class="counter">1</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+            
+        <div class="legend">
+            <h2>Validation Set Legend</h2>
+            <div class="legend-grid">
+                <div class="legend-item">
+                    <span class="badge badge-enabled">True</span>
+                    <span class="legend-description">Command output is actively validated against defined criteria</span>
+                </div>
+                <div class="legend-item">
+                    <span class="badge badge-disabled">False</span>
+                    <span class="legend-description">Informational only; no validation applied to command output</span>
+                </div>
+            </div>
+        </div>
+
+            
+        <div class="search-container">
+            <input 
+                type="text" 
+                class="search-input" 
+                placeholder="Search commands, descriptions, or criteria..."
+                id="searchInput"
+            >
+        </div>
+
+            <div class="table-container">
+                <table class="table" id="reportTable">
+                    
+                <thead>
+                    <tr>
+                        <th>Command</th>
+                        <th>Description</th>
+                        <th>Execution Status</th>
+                        <th>Reason of Failure</th>
+                        <th>Validation Set</th>
+                        <th>Validation Criteria</th>
+                        <th>Validation Status</th>
+                        <th>Validation Conclusion</th>
+                        <th>Raw Output</th>
+                    </tr>
+                </thead>
+
+                    <tbody>
+                      
+                    <tr class="row-data">
+                        <td><code class="command-code">oc get pods -n nkapvick2ud1 | grep -i http2lb | awk '{print $1, $3}'</code></td>
+                        <td>Displays all http2lb pods deployed within the provided node namespace.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Check that all http2lb pods deployed in the provided node namespace are present and in a Running state.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">http2lb pods found with status as running.</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf Running
+labmannudm101-ausfudm-http2lb-788fff5ccf-pff6s Running
+[nokia@bastion ~]$</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">oc exec -it labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf -n nkapvick2ud1 -- bash -c "ping -c 5 2401:4900:d0:46a6::1"</code></td>
+                        <td>Checks the reachability of the GatewayIP from the http2lb pod using the ping command.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that the GatewayIP is reachable from http2lb pod labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">Gateway IP is reachable from http2lb pod (labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf).</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>PING 2401:4900:d0:46a6::1(2401:4900:d0:46a6::1) 56 data bytes
+64 bytes from 2401:4900:d0:46a6::1: icmp_seq=1 ttl=254 time=0.456 ms
+64 bytes from 2401:4900:d0:46a6::1: icmp_seq=2 ttl=254 time=0.531 ms
+64 bytes from 2401:4900:d0:46a6::1: icmp_seq=3 ttl=254 time=0.768 ms
+64 bytes from 2401:4900:d0:46a6::1: icmp_seq=4 ttl=254 time=0.671 ms
+64 bytes from 2401:4900:d0:46a6::1: icmp_seq=5 ttl=254 time=0.608 ms
+
+--- 2401:4900:d0:46a6::1 ping statistics ---
+5 packets transmitted
+ 5 received
+ 0% packet loss
+ time 4125ms
+rtt min/avg/max/mdev = 0.456/0.606/0.768/0.112 ms
+[nokia@bastion ~]$</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">oc exec -it labmannudm101-ausfudm-http2lb-788fff5ccf-pff6s -n nkapvick2ud1 -- bash -c "ping -c 5 2401:4900:d0:46a6::1"</code></td>
+                        <td>Checks the reachability of the GatewayIP from the http2lb pod using the ping command.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that the GatewayIP is reachable from http2lb pod labmannudm101-ausfudm-http2lb-788fff5ccf-pff6s.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">Gateway IP is reachable from http2lb pod (labmannudm101-ausfudm-http2lb-788fff5ccf-pff6s).</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>PING 2401:4900:d0:46a6::1(2401:4900:d0:46a6::1) 56 data bytes
+64 bytes from 2401:4900:d0:46a6::1: icmp_seq=1 ttl=254 time=0.456 ms
+64 bytes from 2401:4900:d0:46a6::1: icmp_seq=2 ttl=254 time=0.531 ms
+64 bytes from 2401:4900:d0:46a6::1: icmp_seq=3 ttl=254 time=0.768 ms
+64 bytes from 2401:4900:d0:46a6::1: icmp_seq=4 ttl=254 time=0.671 ms
+64 bytes from 2401:4900:d0:46a6::1: icmp_seq=5 ttl=254 time=0.608 ms
+
+--- 2401:4900:d0:46a6::1 ping statistics ---
+5 packets transmitted
+ 5 received
+ 0% packet loss
+ time 4125ms
+rtt min/avg/max/mdev = 0.456/0.606/0.768/0.112 ms
+[nokia@bastion ~]$</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">oc get pod -n nkapvick2ud1 -o wide | grep -Pv '\s+([1-9])\/\1\s'</code></td>
+                        <td>Displays the list of worker nodes hosting the http2lb pods in the specified node namespace</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-disabled">False</span></td>
+                        <td>Informational only; no validation required.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                skipped
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">None</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>NAME                                                           READY   STATUS    RESTARTS       AGE    IP                 NODE                                 NOMINATED NODE   READINESS GATES
+[nokia@bastion ~]$</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">oc get pods -n nkapvick2ud1 -o wide | grep -i http2lb | awk '{print $7}'</code></td>
+                        <td>Display the list of worker nodes hosting http2lb pods on the Provided node namespace</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that at least one worker node hostname is present in the output.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">Worker node hostnames found for http2lb pod ${POD_NAME}.</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>wrk07f4hpa2r05u14.lk03.rh.man.hr
+wrk01f4hpa2r04u13.lk03.rh.man.hr
+[nokia@bastion ~]$</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">oc get net-attach-def lbhttp2lan -n nkapvick2ud1</code></td>
+                        <td>Check the Availability of lbhttp2lan Network-Attach-definition on the Provided node namespace</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify the availability of NAD LAN NAME.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">NAD_LAN_NAME found.</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>NAME         AGE
+lbhttp2lan   327d
+[nokia@bastion ~]$</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">oc get network-attachment-definition "lbhttp2lan" -n "nkapvick2ud1" -o json | jq --arg dst "2401:4900:40:3::45d/128" --arg gw "2401:4900:d0:46a6::1" -r '.spec.config | fromjson | if .plugins? then [.plugins[].ipam.routes[]?] else [.ipam.routes[]?] end | map(select(.dst == $dst and .gw == $gw))'</code></td>
+                        <td>Check the Onboarded node IP which needs to be added on lbhttp2lan Network-Attach-definition on the Provided node namespace should not exist</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that new Route '2401:4900:40:3::45d/128' should not present in the NAD</td>
+                        <td>
+                            <span class="badge badge-error status-error">
+                                <span class="status-icon"></span>
+                                failed
+                            </span>
+                        </td>
+                        <td>
+                        
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Details</button>
+                            <div class="output-content">
+                                <pre>New Route is already present in the NAD.</pre>
+                            </div>
+
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>[
+  {
+    "dst": "2401:4900:40:3::45d/128"
+
+    "gw": "2401:4900:d0:46a6::1"
+  }
+]
+[nokia@bastion ~]$</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">oc debug node/wrk07f4hpa2r05u14.lk03.rh.man.hr</code></td>
+                        <td>Starts a debugging session on a specific cluster node</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that debug to worker node (wrk07f4hpa2r05u14.lk03.rh.man.hr) is successful</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">Login Successful on the worker node (wrk07f4hpa2r05u14.lk03.rh.man.hr).</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>Temporary namespace openshift-debug-sbzvv is created for debugging node...
+Starting pod/wrk07f4hpa2r05u14lk03rhmanhr-debug-c4r4m ...
+To use host binaries, run `chroot /host`
+Pod IP: 2401:4900:24:4f8::2f
+If you don't see a command prompt, try pressing enter.
+sh-5.1# </pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">chroot /host</code></td>
+                        <td>Chroot into host filesystem of worker node</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that Chroot into host filesystem of worker node (wrk07f4hpa2r05u14.lk03.rh.man.hr) is successful</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">Chroot into host filesystem of worker node (wrk07f4hpa2r05u14.lk03.rh.man.hr) is successful.</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>sh-5.1#</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">crictl ps | grep http2lb | grep http2lb-oam | grep udm | awk '{print "POD_ID="$1}'</code></td>
+                        <td>Get container ID of http2lb-oam udm container on worker node wrk07f4hpa2r05u14.lk03.rh.man.hr</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that the http2lb-oam udm container is running on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">http2lb-oam udm container found on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>POD_ID=ab37a97c38971
+sh-5.1#</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">crictl inspect ab37a97c38971 | grep -i pid</code></td>
+                        <td>Extract process ID of container ab37a97c38971 on worker node wrk07f4hpa2r05u14.lk03.rh.man.hr</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that the process ID of container ab37a97c38971 is found on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">Process ID found for container ab37a97c38971 on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>"pid": 51424,
+	"path": "/proc/47275/ns/pid",
+	"type": "pid"
+  "pids": {
+  "SSCOMMONAPPID=",
+sh-5.1#</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">nsenter -a -t 51424</code></td>
+                        <td>Enter network namespace of pod with process ID 51424 on worker wrk07f4hpa2r05u14.lk03.rh.man.hr</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that nsenter into pod namespace (PID: 51424) on worker wrk07f4hpa2r05u14.lk03.rh.man.hr is successful.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">Successfully entered pod namespace (PID: 51424) on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>[root@labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf [] /]#</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">ifconfig -a</code></td>
+                        <td>Display IPv6 routing table inside pod namespace (PID: 51424) on worker wrk07f4hpa2r05u14.lk03.rh.man.hr</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that IPv6 routing table has entries via http2 interface in pod namespace on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.</td>
+                        <td>
+                            <span class="badge badge-error status-error">
+                                <span class="status-icon"></span>
+                                failed
+                            </span>
+                        </td>
+                        <td>
+                        
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Details</button>
+                            <div class="output-content">
+                                <pre>IPv6 routing table has no http2 entries on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.</pre>
+                            </div>
+
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 8900
+        inet6 fd02:0:0:9::11  prefixlen 64  scopeid 0x0<global>
+        inet6 fe80::858:fff:fe52:8414  prefixlen 64  scopeid 0x20<link>
+        ether 0a:58:0f:52:84:14  txqueuelen 0  (Ethernet)
+        RX packets 15709629  bytes 3215951455 (2.9 GiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 15711190  bytes 1987937430 (1.8 GiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+http2: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 9000
+        inet6 fe80::946d:ae00:1d4:193a  prefixlen 64  scopeid 0x20<link>
+        inet6 2401:4900:0:1a7::33  prefixlen 64  scopeid 0x0<global>
+        ether 94:6d:ae:d4:19:3a  txqueuelen 0  (Ethernet)
+        RX packets 279276  bytes 25643905 (24.4 MiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 279689  bytes 26597112 (25.3 MiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
+        inet 127.0.0.1  netmask 255.0.0.0
+        inet6 ::1  prefixlen 128  scopeid 0x10<host>
+        loop  txqueuelen 1000  (Local Loopback)
+        RX packets 2412235  bytes 855436818 (815.8 MiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 2412235  bytes 855436818 (815.8 MiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+[root@labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf [] /]#</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">ip -6 route show</code></td>
+                        <td>Verify route ${ROUTE_IP} is present in routing table on worker wrk07f4hpa2r05u14.lk03.rh.man.hr</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify route ${ROUTE_IP} is present on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.</td>
+                        <td>
+                            <span class="badge badge-error status-error">
+                                <span class="status-icon"></span>
+                                failed
+                            </span>
+                        </td>
+                        <td>
+                        
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Details</button>
+                            <div class="output-content">
+                                <pre>Route ${ROUTE_IP} missing on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.</pre>
+                            </div>
+
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>2001:db8::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2001:db8:1000:1::10 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2001:db8:1000:1::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2001:db8:85a3::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2001:db8:abcd:10::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2001:db8:abcd:12::15 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2001:1db9::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:0:1a7::/64 dev http2 proto kernel metric 256 pref medium
+2401:4900:0:c003::bbff via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:0:c003::be1d via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:0:c003::be1e via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:0:c003::be5c via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:0:c003::be5d via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:0:c005::ccee via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::201 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::900 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2052 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2054 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2055 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2056 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2057 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:201 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:1c00 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:5a11 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:5a12 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:5a66 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:5a77 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:6a00 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:6a01 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:6a12 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:6a19 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:6a81 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:9a00 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:9a02 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:9a04 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:9a08 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8603::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:1288 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:2355 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3002 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3004 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3009 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3223 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3225 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3226 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3312 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3353 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3361 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3367 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:4002 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:4004 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:9290 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900::/32 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2405:204:3003:2::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:40:437::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:40:3::45d via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:80:8003::1aa3 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:80:8622::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2601:4900:4:8601::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2601:4900:4:8602::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2601:4900:4:8603::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2601:4900:4:8604::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2601:4900:4:8605::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2602:abcd:1000:1::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2606:4700:abcd:42::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2607:40:12:8801::aa0 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a00:f0:a10:7701::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a02:c0:200:6601::ef0 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a02:c0:200:6603::2bf2 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a02:d0:200:6608::1cf1 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a04:10:f0:2201::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a04:10:f0:2208::adf0 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:55ff:9000:100::10 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:55ff:9000:100::12 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:55ff:9000:100::14 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:55ff:9000:100::16 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:55ff:9000:100::18 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:55ff:9000:100::22 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:66ee:9000:100::33 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+fd00:abcd:12ef:34ce::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+fd02:0:0:9::/64 dev eth0 proto kernel metric 256 pref medium
+fd02::/48 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium
+fd03::/112 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium
+fd69::5 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium
+fd98::/64 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium
+fe80::/64 dev eth0 proto kernel metric 256 pref medium
+fe80::/64 dev http2 proto kernel metric 256 pref medium
+default via fd02:0:0:9::1 dev eth0 metric 1024 pref medium
+default via fe80::222:bdff:fef8:19ff dev http2 proto ra metric 1024 expires 1565sec hoplimit 64 pref medium
+[root@labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf [] /]#</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">oc debug node/wrk01f4hpa2r04u13.lk03.rh.man.hr</code></td>
+                        <td>Starts a debugging session on a specific cluster node</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that debug to worker node (wrk01f4hpa2r04u13.lk03.rh.man.hr) is successful</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">Login Successful on the worker node (wrk01f4hpa2r04u13.lk03.rh.man.hr).</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>Temporary namespace openshift-debug-sbzvv is created for debugging node...
+Starting pod/wrk01f4hpa2r04u13lk03rhmanhr-debug-c4r4m ...
+To use host binaries, run `chroot /host`
+Pod IP: 2401:4900:24:4f8::2f
+If you don't see a command prompt, try pressing enter.
+sh-5.1# </pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">chroot /host (2)</code></td>
+                        <td>Chroot into host filesystem of worker node</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that Chroot into host filesystem of worker node (wrk01f4hpa2r04u13.lk03.rh.man.hr) is successful</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">Chroot into host filesystem of worker node (wrk01f4hpa2r04u13.lk03.rh.man.hr) is successful.</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>sh-5.1#</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">crictl ps | grep http2lb | grep http2lb-oam | grep udm | awk '{print "POD_ID="$1}' (2)</code></td>
+                        <td>Get container ID of http2lb-oam udm container on worker node wrk01f4hpa2r04u13.lk03.rh.man.hr</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that the http2lb-oam udm container is running on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">http2lb-oam udm container found on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>POD_ID=ab37a97c38971
+sh-5.1#</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">crictl inspect ab37a97c38971 | grep -i pid (2)</code></td>
+                        <td>Extract process ID of container ab37a97c38971 on worker node wrk01f4hpa2r04u13.lk03.rh.man.hr</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that the process ID of container ab37a97c38971 is found on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">Process ID found for container ab37a97c38971 on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>"pid": 51424,
+	"path": "/proc/47275/ns/pid",
+	"type": "pid"
+  "pids": {
+  "SSCOMMONAPPID=",
+sh-5.1#</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">nsenter -a -t 51424 (2)</code></td>
+                        <td>Enter network namespace of pod with process ID 51424 on worker wrk01f4hpa2r04u13.lk03.rh.man.hr</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that nsenter into pod namespace (PID: 51424) on worker wrk01f4hpa2r04u13.lk03.rh.man.hr is successful.</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                success
+                            </span>
+                        </td>
+                        <td>
+                        <span class="na-text">Successfully entered pod namespace (PID: 51424) on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.</span>
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>[root@labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf [] /]#</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">ifconfig -a (2)</code></td>
+                        <td>Display IPv6 routing table inside pod namespace (PID: 51424) on worker wrk01f4hpa2r04u13.lk03.rh.man.hr</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify that IPv6 routing table has entries via http2 interface in pod namespace on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.</td>
+                        <td>
+                            <span class="badge badge-error status-error">
+                                <span class="status-icon"></span>
+                                failed
+                            </span>
+                        </td>
+                        <td>
+                        
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Details</button>
+                            <div class="output-content">
+                                <pre>IPv6 routing table has no http2 entries on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.</pre>
+                            </div>
+
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 8900
+        inet6 fd02:0:0:9::11  prefixlen 64  scopeid 0x0<global>
+        inet6 fe80::858:fff:fe52:8414  prefixlen 64  scopeid 0x20<link>
+        ether 0a:58:0f:52:84:14  txqueuelen 0  (Ethernet)
+        RX packets 15709629  bytes 3215951455 (2.9 GiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 15711190  bytes 1987937430 (1.8 GiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+http2: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 9000
+        inet6 fe80::946d:ae00:1d4:193a  prefixlen 64  scopeid 0x20<link>
+        inet6 2401:4900:0:1a7::33  prefixlen 64  scopeid 0x0<global>
+        ether 94:6d:ae:d4:19:3a  txqueuelen 0  (Ethernet)
+        RX packets 279276  bytes 25643905 (24.4 MiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 279689  bytes 26597112 (25.3 MiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
+        inet 127.0.0.1  netmask 255.0.0.0
+        inet6 ::1  prefixlen 128  scopeid 0x10<host>
+        loop  txqueuelen 1000  (Local Loopback)
+        RX packets 2412235  bytes 855436818 (815.8 MiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 2412235  bytes 855436818 (815.8 MiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+[root@labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf [] /]#</pre>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                    <tr class="row-data">
+                        <td><code class="command-code">ip -6 route show (2)</code></td>
+                        <td>Verify route ${ROUTE_IP} is present in routing table on worker wrk01f4hpa2r04u13.lk03.rh.man.hr</td>
+                        <td>
+                            <span class="badge badge-success status-success">
+                                <span class="status-icon"></span>
+                                Success
+                            </span>
+                        </td>
+                        <td><span class="na-text">#N/A</span></td>
+                        <td><span class="badge badge-enabled">True</span></td>
+                        <td>Verify route ${ROUTE_IP} is present on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.</td>
+                        <td>
+                            <span class="badge badge-error status-error">
+                                <span class="status-icon"></span>
+                                failed
+                            </span>
+                        </td>
+                        <td>
+                        
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Details</button>
+                            <div class="output-content">
+                                <pre>Route ${ROUTE_IP} missing on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.</pre>
+                            </div>
+
+                        </td>
+                        <td>
+                            <button class="output-toggle" onclick="toggleOutput(this)">View Output</button>
+                            <div class="output-content">
+                                <pre>2001:db8::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2001:db8:1000:1::10 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2001:db8:1000:1::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2001:db8:85a3::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2001:db8:abcd:10::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2001:db8:abcd:12::15 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2001:1db9::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:0:1a7::/64 dev http2 proto kernel metric 256 pref medium
+2401:4900:0:c003::bbff via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:0:c003::be1d via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:0:c003::be1e via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:0:c003::be5c via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:0:c003::be5d via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:0:c005::ccee via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::201 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::900 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2052 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2054 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2055 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2056 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2057 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:201 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:1c00 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:5a11 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:5a12 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:5a66 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:5a77 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:6a00 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:6a01 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:6a12 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:6a19 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:6a81 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:9a00 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:9a02 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:9a04 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8601::2:9a08 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:4:8603::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:1288 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:2355 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3002 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3004 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3009 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3223 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3225 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3226 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3312 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3353 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3361 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:3367 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:4002 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:4004 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:84:4409::3:9290 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900::/32 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2405:204:3003:2::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:40:437::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:40:3::45d via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:80:8003::1aa3 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2401:4900:80:8622::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2601:4900:4:8601::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2601:4900:4:8602::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2601:4900:4:8603::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2601:4900:4:8604::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2601:4900:4:8605::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2602:abcd:1000:1::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2606:4700:abcd:42::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2607:40:12:8801::aa0 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a00:f0:a10:7701::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a02:c0:200:6601::ef0 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a02:c0:200:6603::2bf2 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a02:d0:200:6608::1cf1 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a04:10:f0:2201::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a04:10:f0:2208::adf0 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:55ff:9000:100::10 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:55ff:9000:100::12 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:55ff:9000:100::14 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:55ff:9000:100::16 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:55ff:9000:100::18 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:55ff:9000:100::22 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+2a10:66ee:9000:100::33 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+fd00:abcd:12ef:34ce::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium
+fd02:0:0:9::/64 dev eth0 proto kernel metric 256 pref medium
+fd02::/48 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium
+fd03::/112 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium
+fd69::5 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium
+fd98::/64 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium
+fe80::/64 dev eth0 proto kernel metric 256 pref medium
+fe80::/64 dev http2 proto kernel metric 256 pref medium
+default via fd02:0:0:9::1 dev eth0 metric 1024 pref medium
+default via fe80::222:bdff:fef8:19ff dev http2 proto ra metric 1024 expires 1565sec hoplimit 64 pref medium
+[root@labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf [] /]#</pre>
+                            </div>
+                        </td>
+                    </tr>
+   
+                    </tbody>
+                </table>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" onclick="window.print()">
+                    🖨️ Print Report
+                </button>
+                <button class="btn btn-secondary" onclick="exportToXLSX()">
+                    📊 Export as XLSX
+                </button>
+            </div>
+        </div>
+        
+    <script>
+        function toggleOutput(button) {
+            const outputContent = button.nextElementSibling;
+            const isVisible = outputContent.classList.contains('show');
+            
+            if (isVisible) {
+                outputContent.classList.remove('show');
+                button.textContent = button.textContent.includes('Details') ? 'View Details' : 'View Output';
+            } else {
+                outputContent.classList.add('show');
+                button.textContent = button.textContent.includes('Details') ? 'Hide Details' : 'Hide Output';
+            }
+        }
+
+        function filterTable() {
+            const searchInput = document.getElementById('searchInput');
+            const table = document.getElementById('reportTable');
+            const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+            const searchTerm = searchInput.value.toLowerCase();
+
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                const cells = row.getElementsByTagName('td');
+                let found = false;
+
+                for (let j = 0; j < cells.length; j++) {
+                    const cellText = cells[j].textContent.toLowerCase();
+                    if (cellText.includes(searchTerm)) {
+                        found = true;
+                        break;
+                    }
+                }
+
+                row.style.display = found ? '' : 'none';
+            }
+        }
+
+        function exportToXLSX() {
+            // Create workbook and worksheet
+            const wb = XLSX.utils.book_new();
+            
+            // Get table data
+            const table = document.getElementById('reportTable');
+            const rows = table.querySelectorAll('tr');
+            const data = [];
+            
+            // Add headers
+            const headers = ['Command', 'Description', 'Execution Status', 'Reason of Failure', 'Validation Set', 'Validation Criteria', 'Validation Status', 'Validation Conclusion'];
+            data.push(headers);
+            
+            // Add data rows
+            const bodyRows = table.querySelectorAll('.row-data');
+            bodyRows.forEach(row => {
+                if (row.style.display !== 'none') { // Only include visible rows
+                    const cells = row.querySelectorAll('td');
+                    console.log(cells);
+                    const rowData = [
+                        cells[0].textContent.trim(), // Command
+                        cells[1].textContent.trim(), // Description
+                        cells[2].textContent.trim().replace(/\s+/g, ' '), // Execution Status
+                        cells[3].textContent.trim(), // Reason of Failure
+                        cells[4].textContent.trim(), // Validation Set
+                        cells[5].textContent.trim(), // Validation Criteria
+                        cells[6].textContent.trim().replace(/\s+/g, ' '), // Validation Status
+                        cells[7].querySelector('pre') ? cells[7].querySelector('pre').textContent.trim() : cells[7].textContent.trim(), // Validation Conclusion
+                        // cells[8].querySelector('pre') ? cells[8].querySelector('pre').textContent.trim() : 'No output' // Raw Command Output
+                    ];
+                    data.push(rowData);
+                }
+            });
+            
+            // Create worksheet
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            
+            // Set column widths
+            ws['!cols'] = [
+                { width: 25 }, // Command
+                { width: 20 }, // Description
+                { width: 15 }, // Execution Status
+                { width: 25 }, // Reason of Failure
+                { width: 12 }, // Validation Set
+                { width: 25 }, // Validation Criteria
+                { width: 15 }, // Validation Status
+                { width: 30 }, // Validation Conclusion
+                // { width: 50 }  // Raw Command Output
+            ];
+            
+            // Add worksheet to workbook
+            XLSX.utils.book_append_sheet(wb, ws, 'Validation Report');
+            
+            // Generate filename with timestamp
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+            const filename = `Automated_Precheck_Report_${timestamp}.xlsx`;
+            
+            // Save file
+            XLSX.writeFile(wb, filename);
+        }
+
+        // Add event listener for search
+        document.getElementById('searchInput').addEventListener('input', filterTable);
+
+        // Add keyboard shortcut for search
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    </body>
+    </html>
+    

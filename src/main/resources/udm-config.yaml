@@ -1,0 +1,199 @@
+networkElements:
+  - id: "oam-node"
+    host: "127.0.0.1"
+    port: 2223
+    protocol: "ssh"
+    username: "admin"
+    password: "password"
+    neType: "nokia-oam"
+    shellPromptRegex: "\\S+@\\S+[#>$]\\s*$"
+    initialCommands: ""
+
+  - id: "bastion"
+    host: "127.0.0.1"
+    port: 2222
+    protocol: "ssh"
+    username: "admin"
+    password: "password"
+    neType: "openshift"
+    shellPromptRegex: "[#$]\\s*$"
+
+activityTargetMapping:
+  - pattern: "*OAM*"
+    targetNe: "oam-node"
+  - pattern: "*"
+    targetNe: "bastion"
+
+activitySelection:
+  enabledTypes:
+    - CREATE
+  runPrechecks: true
+  runExecution: true
+  runPostchecks: true
+
+commands:
+  "AUSF_UDM_NRF_HEALTH_PRECHECK":
+    - index: 0
+      description: "Displays all http2lb pods deployed within the provided node namespace."
+      targetNe: "bastion"
+      timeoutMs: 30000
+      validation:
+        enabled: true
+        type: "contains"
+        expression: "Running"
+        negate: false
+        criteria: "Check that all http2lb pods deployed in the provided node namespace are present and in a Running state."
+        successMessage: "http2lb pods found with status as running."
+        failureMessage: "http2lb pods not found with status as running."
+      extract:
+        POD_NAMES: 
+         pattern: "^(\\S+)\\s+Running"  
+         mode: all # collects EVERY match -> List ["pod1","pod2","pod3"]
+    - index: 1
+      description: "Checks the reachability of the GatewayIP from the http2lb pod using the ping command."
+      forEach:
+       sourceVar: POD_NAMES #the list extracted by cmd 0
+       itemVar: POD_NAME #replaces ${POD_NAME} in the MOP command template
+      validation:
+        enabled: true
+        type: "contains"
+        expression: "0% packet loss"
+        negate: false
+        criteria: "Verify that the GatewayIP is reachable from http2lb pod ${POD_NAME}."
+        successMessage: "Gateway IP is reachable from http2lb pod (${POD_NAME})."
+        failureMessage: "Gateway IP is not reachable from http2lb pod (${POD_NAME})."
+    - index: 2
+      description: "Displays the list of worker nodes hosting the http2lb pods in the specified node namespace"
+      validation:
+        enabled: false
+        type: "regex"
+        expression: ".+"
+        negate: true
+        criteria: "Informational only; no validation required."
+        successMessage: "Validation not required"
+        failureMessage: "Validation not required"        
+    - index: 3
+      description: "Display the list of worker nodes hosting http2lb pods on the Provided node namespace"
+      validation:
+        enabled: true
+        type: "regex"
+        expression: "\\S+\\.\\S+"
+        negate: false
+        criteria: "Verify that at least one worker node hostname is present in the output."
+        successMessage: "Worker node hostnames found for http2lb pod ${POD_NAME}."
+        failureMessage: "No worker node hostnames found for http2lb pod ${POD_NAME}."
+      extract:
+        WORKER_NODES: 
+         pattern: "^(\\S+\\.\\S+\\.\\S+)"  
+         mode: all  # collects EVERY match -> List ["wrk01.lk03.rh.man.hr", "wrk07.lk03.rh.man.hr"] 
+    - index: 4
+      description: "Check the Availability of lbhttp2lan Network-Attach-definition on the Provided node namespace"  
+      validation:
+        enabled: true
+        type: "contains"
+        expression: "lbhttp2lan"
+        criteria: "Verify the availability of NAD LAN NAME."
+        successMessage: "NAD_LAN_NAME found."
+        failureMessage: "NAD_LAN_NAME not found."
+      extract:
+        NAD_LAN_NAME: "^(\\S+)\\s+\\d+"
+    - index: 5
+      description: "Check the Onboarded node IP which needs to be added on lbhttp2lan Network-Attach-definition on the Provided node namespace should not exist"  
+      validation:
+        enabled: true
+        type: "regex"
+        expression: "\\[\\]"
+        criteria: "Verify that new Route '2401:4900:40:3::45d/128' should not present in the NAD"
+        successMessage: "New Route is not present in the NAD"
+        failureMessage: "New Route is already present in the NAD."
+    - index: 6
+      description: "Starts a debugging session on a specific cluster node"
+      forEach:
+        sourceVar: "WORKER_NODES"   # the list extracted by cmd 3
+        itemVar:   "WORKER"    # replaces ${WORKER_NODE} in the MOP command template  
+        commandCount: 7
+      validation:
+        enabled: true
+        type: "contains"
+        expression: "To use host binaries"
+        criteria: "Verify that debug to worker node (${WORKER}) is successful"
+        successMessage: "Login Successful on the worker node (${WORKER})."
+        failureMessage: "Login to worker node (${WORKER}) Unsuccessful."   
+    - index: 7
+      description: "Chroot into host filesystem of worker node"
+      validation:
+        enabled: true
+        type: "regex"
+        expression: "sh-\\d+\\.\\d+#"
+        criteria: "Verify that Chroot into host filesystem of worker node (${WORKER}) is successful"
+        successMessage: "Chroot into host filesystem of worker node (${WORKER}) is successful."
+        failureMessage: "Chroot into host filesystem of worker node (${WORKER}) is unsuccessful."   
+    - index: 8
+      description: "Get container ID of http2lb-oam udm container on worker node ${WORKER}"
+      validation:
+        enabled: true
+        type: "regex"
+        expression: "POD_ID=[a-f0-9]+"
+        negate: false
+        criteria: "Verify that the http2lb-oam udm container is running on worker ${WORKER}."
+        successMessage: "http2lb-oam udm container found on worker ${WORKER}."
+        failureMessage: "No http2lb-oam udm container found on worker ${WORKER} — crictl output empty."
+      extract:
+        POD_ID:
+          pattern: "POD_ID=(\\S+)"
+          mode: first 
+    - index: 9
+      description: "Extract process ID of container ${POD_ID} on worker node ${WORKER}"
+      validation:
+        enabled: true
+        type: "regex"
+        expression: "\"pid\":\\s+\\d+"
+        negate: false
+        criteria: "Verify that the process ID of container ${POD_ID} is found on worker ${WORKER}."
+        successMessage: "Process ID found for container ${POD_ID} on worker ${WORKER}."
+        failureMessage: "Process ID not found for container ${POD_ID} on worker ${WORKER}."
+      extract:
+        PID:
+          pattern: "\"pid\":\\s+(\\d+)"
+          mode: first
+    - index: 10
+      description: "Enter network namespace of pod with process ID ${PID} on worker ${WORKER}"
+      validation:
+        enabled: true
+        type: "contains"
+        expression: "[root@"
+        negate: false
+        criteria: "Verify that nsenter into pod namespace (PID: ${PID}) on worker ${WORKER} is successful."
+        successMessage: "Successfully entered pod namespace (PID: ${PID}) on worker ${WORKER}."
+        failureMessage: "Failed to enter pod namespace (PID: ${PID}) on worker ${WORKER}."
+    - index: 11
+      description: "Display IPv6 routing table inside pod namespace (PID: ${PID}) on worker ${WORKER}"
+      validation:
+        enabled: true
+        type: "contains"
+        expression: "dev http2"
+        negate: false
+        criteria: "Verify that IPv6 routing table has entries via http2 interface in pod namespace on worker ${WORKER}."
+        successMessage: "IPv6 routing table is populated via http2 on worker ${WORKER}."
+        failureMessage: "IPv6 routing table has no http2 entries on worker ${WORKER}."
+    - index: 12
+      description: "Verify route ${ROUTE_IP} is present in routing table on worker ${WORKER}"
+      forEach:
+         sourceVar: "EXPECTED_ROUTES"   # list extracted earlier
+         itemVar:   "ROUTE_IP"
+      validation:
+        enabled: true
+        type: "contains"
+        expression: "${ROUTE_IP}"
+        negate: false
+        criteria: "Verify route ${ROUTE_IP} is present on worker ${WORKER}."
+        successMessage: "Route ${ROUTE_IP} found on worker ${WORKER}."
+        failureMessage: "Route ${ROUTE_IP} missing on worker ${WORKER}."            
+timeouts:
+  connectionTimeoutMs: 30000
+  commandTimeoutMs: 120000
+  commandRetries: 1
+  retryDelayMs: 5000
+
+parallelExecution: false
+maxParallelConnections: 1

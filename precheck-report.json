@@ -1,0 +1,233 @@
+{
+  "oc get pods -n nkapvick2ud1 | grep -i http2lb | awk '{print $1, $3}'": {
+    "command": "oc get pods -n nkapvick2ud1 | grep -i http2lb | awk '{print $1, $3}'",
+    "description": "Displays all http2lb pods deployed within the provided node namespace.",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Check that all http2lb pods deployed in the provided node namespace are present and in a Running state.",
+    "validation_status": "success",
+    "validation_failure_reason": "http2lb pods found with status as running.",
+    "output": "labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf Running\r\nlabmannudm101-ausfudm-http2lb-788fff5ccf-pff6s Running\r\n[nokia@bastion ~]$"
+  },
+  "oc exec -it labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf -n nkapvick2ud1 -- bash -c \"ping -c 5 2401:4900:d0:46a6::1\"": {
+    "command": "oc exec -it labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf -n nkapvick2ud1 -- bash -c \"ping -c 5 2401:4900:d0:46a6::1\"",
+    "description": "Checks the reachability of the GatewayIP from the http2lb pod using the ping command.",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that the GatewayIP is reachable from http2lb pod labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf.",
+    "validation_status": "success",
+    "validation_failure_reason": "Gateway IP is reachable from http2lb pod (labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf).",
+    "output": "PING 2401:4900:d0:46a6::1(2401:4900:d0:46a6::1) 56 data bytes\r\n64 bytes from 2401:4900:d0:46a6::1: icmp_seq=1 ttl=254 time=0.456 ms\r\n64 bytes from 2401:4900:d0:46a6::1: icmp_seq=2 ttl=254 time=0.531 ms\r\n64 bytes from 2401:4900:d0:46a6::1: icmp_seq=3 ttl=254 time=0.768 ms\r\n64 bytes from 2401:4900:d0:46a6::1: icmp_seq=4 ttl=254 time=0.671 ms\r\n64 bytes from 2401:4900:d0:46a6::1: icmp_seq=5 ttl=254 time=0.608 ms\r\n\r\n--- 2401:4900:d0:46a6::1 ping statistics ---\r\n5 packets transmitted\r\n 5 received\r\n 0% packet loss\r\n time 4125ms\r\nrtt min/avg/max/mdev = 0.456/0.606/0.768/0.112 ms\r\n[nokia@bastion ~]$"
+  },
+  "oc exec -it labmannudm101-ausfudm-http2lb-788fff5ccf-pff6s -n nkapvick2ud1 -- bash -c \"ping -c 5 2401:4900:d0:46a6::1\"": {
+    "command": "oc exec -it labmannudm101-ausfudm-http2lb-788fff5ccf-pff6s -n nkapvick2ud1 -- bash -c \"ping -c 5 2401:4900:d0:46a6::1\"",
+    "description": "Checks the reachability of the GatewayIP from the http2lb pod using the ping command.",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that the GatewayIP is reachable from http2lb pod labmannudm101-ausfudm-http2lb-788fff5ccf-pff6s.",
+    "validation_status": "success",
+    "validation_failure_reason": "Gateway IP is reachable from http2lb pod (labmannudm101-ausfudm-http2lb-788fff5ccf-pff6s).",
+    "output": "PING 2401:4900:d0:46a6::1(2401:4900:d0:46a6::1) 56 data bytes\r\n64 bytes from 2401:4900:d0:46a6::1: icmp_seq=1 ttl=254 time=0.456 ms\r\n64 bytes from 2401:4900:d0:46a6::1: icmp_seq=2 ttl=254 time=0.531 ms\r\n64 bytes from 2401:4900:d0:46a6::1: icmp_seq=3 ttl=254 time=0.768 ms\r\n64 bytes from 2401:4900:d0:46a6::1: icmp_seq=4 ttl=254 time=0.671 ms\r\n64 bytes from 2401:4900:d0:46a6::1: icmp_seq=5 ttl=254 time=0.608 ms\r\n\r\n--- 2401:4900:d0:46a6::1 ping statistics ---\r\n5 packets transmitted\r\n 5 received\r\n 0% packet loss\r\n time 4125ms\r\nrtt min/avg/max/mdev = 0.456/0.606/0.768/0.112 ms\r\n[nokia@bastion ~]$"
+  },
+  "oc get pod -n nkapvick2ud1 -o wide | grep -Pv '\\s+([1-9])\\/\\1\\s'": {
+    "command": "oc get pod -n nkapvick2ud1 -o wide | grep -Pv '\\s+([1-9])\\/\\1\\s'",
+    "description": "Displays the list of worker nodes hosting the http2lb pods in the specified node namespace",
+    "success": true,
+    "reason": null,
+    "validate": false,
+    "validation_criteria": "Informational only; no validation required.",
+    "validation_status": "skipped",
+    "validation_failure_reason": null,
+    "output": "NAME                                                           READY   STATUS    RESTARTS       AGE    IP                 NODE                                 NOMINATED NODE   READINESS GATES\r\n[nokia@bastion ~]$"
+  },
+  "oc get pods -n nkapvick2ud1 -o wide | grep -i http2lb | awk '{print $7}'": {
+    "command": "oc get pods -n nkapvick2ud1 -o wide | grep -i http2lb | awk '{print $7}'",
+    "description": "Display the list of worker nodes hosting http2lb pods on the Provided node namespace",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that at least one worker node hostname is present in the output.",
+    "validation_status": "success",
+    "validation_failure_reason": "Worker node hostnames found for http2lb pod ${POD_NAME}.",
+    "output": "wrk07f4hpa2r05u14.lk03.rh.man.hr\r\nwrk01f4hpa2r04u13.lk03.rh.man.hr\r\n[nokia@bastion ~]$"
+  },
+  "oc get net-attach-def lbhttp2lan -n nkapvick2ud1": {
+    "command": "oc get net-attach-def lbhttp2lan -n nkapvick2ud1",
+    "description": "Check the Availability of lbhttp2lan Network-Attach-definition on the Provided node namespace",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify the availability of NAD LAN NAME.",
+    "validation_status": "success",
+    "validation_failure_reason": "NAD_LAN_NAME found.",
+    "output": "NAME         AGE\r\nlbhttp2lan   327d\r\n[nokia@bastion ~]$"
+  },
+  "oc get network-attachment-definition \"lbhttp2lan\" -n \"nkapvick2ud1\" -o json | jq --arg dst \"2401:4900:40:3::45d/128\" --arg gw \"2401:4900:d0:46a6::1\" -r '.spec.config | fromjson | if .plugins? then [.plugins[].ipam.routes[]?] else [.ipam.routes[]?] end | map(select(.dst == $dst and .gw == $gw))'": {
+    "command": "oc get network-attachment-definition \"lbhttp2lan\" -n \"nkapvick2ud1\" -o json | jq --arg dst \"2401:4900:40:3::45d/128\" --arg gw \"2401:4900:d0:46a6::1\" -r '.spec.config | fromjson | if .plugins? then [.plugins[].ipam.routes[]?] else [.ipam.routes[]?] end | map(select(.dst == $dst and .gw == $gw))'",
+    "description": "Check the Onboarded node IP which needs to be added on lbhttp2lan Network-Attach-definition on the Provided node namespace should not exist",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that new Route '2401:4900:40:3::45d/128' should not present in the NAD",
+    "validation_status": "failed",
+    "validation_failure_reason": "New Route is already present in the NAD.",
+    "output": "[\r\n  {\r\n    \"dst\": \"2401:4900:40:3::45d/128\"\r\n\r\n    \"gw\": \"2401:4900:d0:46a6::1\"\r\n  }\r\n]\r\n[nokia@bastion ~]$"
+  },
+  "oc debug node/wrk07f4hpa2r05u14.lk03.rh.man.hr": {
+    "command": "oc debug node/wrk07f4hpa2r05u14.lk03.rh.man.hr",
+    "description": "Starts a debugging session on a specific cluster node",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that debug to worker node (wrk07f4hpa2r05u14.lk03.rh.man.hr) is successful",
+    "validation_status": "success",
+    "validation_failure_reason": "Login Successful on the worker node (wrk07f4hpa2r05u14.lk03.rh.man.hr).",
+    "output": "Temporary namespace openshift-debug-sbzvv is created for debugging node...\r\nStarting pod/wrk07f4hpa2r05u14lk03rhmanhr-debug-c4r4m ...\r\nTo use host binaries, run `chroot /host`\r\nPod IP: 2401:4900:24:4f8::2f\r\nIf you don't see a command prompt, try pressing enter.\r\nsh-5.1# "
+  },
+  "chroot /host": {
+    "command": "chroot /host",
+    "description": "Chroot into host filesystem of worker node",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that Chroot into host filesystem of worker node (wrk07f4hpa2r05u14.lk03.rh.man.hr) is successful",
+    "validation_status": "success",
+    "validation_failure_reason": "Chroot into host filesystem of worker node (wrk07f4hpa2r05u14.lk03.rh.man.hr) is successful.",
+    "output": "sh-5.1#"
+  },
+  "crictl ps | grep http2lb | grep http2lb-oam | grep udm | awk '{print \"POD_ID=\"$1}'": {
+    "command": "crictl ps | grep http2lb | grep http2lb-oam | grep udm | awk '{print \"POD_ID=\"$1}'",
+    "description": "Get container ID of http2lb-oam udm container on worker node wrk07f4hpa2r05u14.lk03.rh.man.hr",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that the http2lb-oam udm container is running on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.",
+    "validation_status": "success",
+    "validation_failure_reason": "http2lb-oam udm container found on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.",
+    "output": "POD_ID=ab37a97c38971\r\nsh-5.1#"
+  },
+  "crictl inspect ab37a97c38971 | grep -i pid": {
+    "command": "crictl inspect ab37a97c38971 | grep -i pid",
+    "description": "Extract process ID of container ab37a97c38971 on worker node wrk07f4hpa2r05u14.lk03.rh.man.hr",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that the process ID of container ab37a97c38971 is found on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.",
+    "validation_status": "success",
+    "validation_failure_reason": "Process ID found for container ab37a97c38971 on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.",
+    "output": "\"pid\": 51424,\r\n\t\"path\": \"/proc/47275/ns/pid\",\r\n\t\"type\": \"pid\"\r\n  \"pids\": {\r\n  \"SSCOMMONAPPID=\",\r\nsh-5.1#"
+  },
+  "nsenter -a -t 51424": {
+    "command": "nsenter -a -t 51424",
+    "description": "Enter network namespace of pod with process ID 51424 on worker wrk07f4hpa2r05u14.lk03.rh.man.hr",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that nsenter into pod namespace (PID: 51424) on worker wrk07f4hpa2r05u14.lk03.rh.man.hr is successful.",
+    "validation_status": "success",
+    "validation_failure_reason": "Successfully entered pod namespace (PID: 51424) on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.",
+    "output": "[root@labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf [] /]#"
+  },
+  "ifconfig -a": {
+    "command": "ifconfig -a",
+    "description": "Display IPv6 routing table inside pod namespace (PID: 51424) on worker wrk07f4hpa2r05u14.lk03.rh.man.hr",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that IPv6 routing table has entries via http2 interface in pod namespace on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.",
+    "validation_status": "failed",
+    "validation_failure_reason": "IPv6 routing table has no http2 entries on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.",
+    "output": "eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 8900\r\n        inet6 fd02:0:0:9::11  prefixlen 64  scopeid 0x0<global>\r\n        inet6 fe80::858:fff:fe52:8414  prefixlen 64  scopeid 0x20<link>\r\n        ether 0a:58:0f:52:84:14  txqueuelen 0  (Ethernet)\r\n        RX packets 15709629  bytes 3215951455 (2.9 GiB)\r\n        RX errors 0  dropped 0  overruns 0  frame 0\r\n        TX packets 15711190  bytes 1987937430 (1.8 GiB)\r\n        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0\r\n\r\nhttp2: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 9000\r\n        inet6 fe80::946d:ae00:1d4:193a  prefixlen 64  scopeid 0x20<link>\r\n        inet6 2401:4900:0:1a7::33  prefixlen 64  scopeid 0x0<global>\r\n        ether 94:6d:ae:d4:19:3a  txqueuelen 0  (Ethernet)\r\n        RX packets 279276  bytes 25643905 (24.4 MiB)\r\n        RX errors 0  dropped 0  overruns 0  frame 0\r\n        TX packets 279689  bytes 26597112 (25.3 MiB)\r\n        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0\r\n\r\nlo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536\r\n        inet 127.0.0.1  netmask 255.0.0.0\r\n        inet6 ::1  prefixlen 128  scopeid 0x10<host>\r\n        loop  txqueuelen 1000  (Local Loopback)\r\n        RX packets 2412235  bytes 855436818 (815.8 MiB)\r\n        RX errors 0  dropped 0  overruns 0  frame 0\r\n        TX packets 2412235  bytes 855436818 (815.8 MiB)\r\n        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0\r\n[root@labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf [] /]#"
+  },
+  "ip -6 route show": {
+    "command": "ip -6 route show",
+    "description": "Verify route ${ROUTE_IP} is present in routing table on worker wrk07f4hpa2r05u14.lk03.rh.man.hr",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify route ${ROUTE_IP} is present on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.",
+    "validation_status": "failed",
+    "validation_failure_reason": "Route ${ROUTE_IP} missing on worker wrk07f4hpa2r05u14.lk03.rh.man.hr.",
+    "output": "2001:db8::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2001:db8:1000:1::10 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2001:db8:1000:1::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2001:db8:85a3::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2001:db8:abcd:10::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2001:db8:abcd:12::15 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2001:1db9::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:0:1a7::/64 dev http2 proto kernel metric 256 pref medium\r\n2401:4900:0:c003::bbff via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:0:c003::be1d via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:0:c003::be1e via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:0:c003::be5c via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:0:c003::be5d via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:0:c005::ccee via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::201 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::900 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2052 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2054 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2055 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2056 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2057 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:201 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:1c00 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:5a11 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:5a12 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:5a66 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:5a77 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:6a00 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:6a01 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:6a12 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:6a19 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:6a81 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:9a00 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:9a02 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:9a04 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:9a08 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8603::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:1288 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:2355 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3002 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3004 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3009 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3223 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3225 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3226 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3312 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3353 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3361 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3367 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:4002 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:4004 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:9290 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900::/32 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2405:204:3003:2::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:40:437::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:40:3::45d via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:80:8003::1aa3 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:80:8622::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2601:4900:4:8601::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2601:4900:4:8602::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2601:4900:4:8603::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2601:4900:4:8604::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2601:4900:4:8605::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2602:abcd:1000:1::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2606:4700:abcd:42::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2607:40:12:8801::aa0 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a00:f0:a10:7701::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a02:c0:200:6601::ef0 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a02:c0:200:6603::2bf2 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a02:d0:200:6608::1cf1 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a04:10:f0:2201::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a04:10:f0:2208::adf0 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:55ff:9000:100::10 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:55ff:9000:100::12 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:55ff:9000:100::14 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:55ff:9000:100::16 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:55ff:9000:100::18 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:55ff:9000:100::22 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:66ee:9000:100::33 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\nfd00:abcd:12ef:34ce::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\nfd02:0:0:9::/64 dev eth0 proto kernel metric 256 pref medium\r\nfd02::/48 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium\r\nfd03::/112 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium\r\nfd69::5 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium\r\nfd98::/64 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium\r\nfe80::/64 dev eth0 proto kernel metric 256 pref medium\r\nfe80::/64 dev http2 proto kernel metric 256 pref medium\r\ndefault via fd02:0:0:9::1 dev eth0 metric 1024 pref medium\r\ndefault via fe80::222:bdff:fef8:19ff dev http2 proto ra metric 1024 expires 1565sec hoplimit 64 pref medium\r\n[root@labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf [] /]#"
+  },
+  "oc debug node/wrk01f4hpa2r04u13.lk03.rh.man.hr": {
+    "command": "oc debug node/wrk01f4hpa2r04u13.lk03.rh.man.hr",
+    "description": "Starts a debugging session on a specific cluster node",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that debug to worker node (wrk01f4hpa2r04u13.lk03.rh.man.hr) is successful",
+    "validation_status": "success",
+    "validation_failure_reason": "Login Successful on the worker node (wrk01f4hpa2r04u13.lk03.rh.man.hr).",
+    "output": "Temporary namespace openshift-debug-sbzvv is created for debugging node...\r\nStarting pod/wrk01f4hpa2r04u13lk03rhmanhr-debug-c4r4m ...\r\nTo use host binaries, run `chroot /host`\r\nPod IP: 2401:4900:24:4f8::2f\r\nIf you don't see a command prompt, try pressing enter.\r\nsh-5.1# "
+  },
+  "chroot /host (2)": {
+    "command": "chroot /host",
+    "description": "Chroot into host filesystem of worker node",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that Chroot into host filesystem of worker node (wrk01f4hpa2r04u13.lk03.rh.man.hr) is successful",
+    "validation_status": "success",
+    "validation_failure_reason": "Chroot into host filesystem of worker node (wrk01f4hpa2r04u13.lk03.rh.man.hr) is successful.",
+    "output": "sh-5.1#"
+  },
+  "crictl ps | grep http2lb | grep http2lb-oam | grep udm | awk '{print \"POD_ID=\"$1}' (2)": {
+    "command": "crictl ps | grep http2lb | grep http2lb-oam | grep udm | awk '{print \"POD_ID=\"$1}'",
+    "description": "Get container ID of http2lb-oam udm container on worker node wrk01f4hpa2r04u13.lk03.rh.man.hr",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that the http2lb-oam udm container is running on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.",
+    "validation_status": "success",
+    "validation_failure_reason": "http2lb-oam udm container found on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.",
+    "output": "POD_ID=ab37a97c38971\r\nsh-5.1#"
+  },
+  "crictl inspect ab37a97c38971 | grep -i pid (2)": {
+    "command": "crictl inspect ab37a97c38971 | grep -i pid",
+    "description": "Extract process ID of container ab37a97c38971 on worker node wrk01f4hpa2r04u13.lk03.rh.man.hr",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that the process ID of container ab37a97c38971 is found on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.",
+    "validation_status": "success",
+    "validation_failure_reason": "Process ID found for container ab37a97c38971 on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.",
+    "output": "\"pid\": 51424,\r\n\t\"path\": \"/proc/47275/ns/pid\",\r\n\t\"type\": \"pid\"\r\n  \"pids\": {\r\n  \"SSCOMMONAPPID=\",\r\nsh-5.1#"
+  },
+  "nsenter -a -t 51424 (2)": {
+    "command": "nsenter -a -t 51424",
+    "description": "Enter network namespace of pod with process ID 51424 on worker wrk01f4hpa2r04u13.lk03.rh.man.hr",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that nsenter into pod namespace (PID: 51424) on worker wrk01f4hpa2r04u13.lk03.rh.man.hr is successful.",
+    "validation_status": "success",
+    "validation_failure_reason": "Successfully entered pod namespace (PID: 51424) on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.",
+    "output": "[root@labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf [] /]#"
+  },
+  "ifconfig -a (2)": {
+    "command": "ifconfig -a",
+    "description": "Display IPv6 routing table inside pod namespace (PID: 51424) on worker wrk01f4hpa2r04u13.lk03.rh.man.hr",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify that IPv6 routing table has entries via http2 interface in pod namespace on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.",
+    "validation_status": "failed",
+    "validation_failure_reason": "IPv6 routing table has no http2 entries on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.",
+    "output": "eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 8900\r\n        inet6 fd02:0:0:9::11  prefixlen 64  scopeid 0x0<global>\r\n        inet6 fe80::858:fff:fe52:8414  prefixlen 64  scopeid 0x20<link>\r\n        ether 0a:58:0f:52:84:14  txqueuelen 0  (Ethernet)\r\n        RX packets 15709629  bytes 3215951455 (2.9 GiB)\r\n        RX errors 0  dropped 0  overruns 0  frame 0\r\n        TX packets 15711190  bytes 1987937430 (1.8 GiB)\r\n        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0\r\n\r\nhttp2: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 9000\r\n        inet6 fe80::946d:ae00:1d4:193a  prefixlen 64  scopeid 0x20<link>\r\n        inet6 2401:4900:0:1a7::33  prefixlen 64  scopeid 0x0<global>\r\n        ether 94:6d:ae:d4:19:3a  txqueuelen 0  (Ethernet)\r\n        RX packets 279276  bytes 25643905 (24.4 MiB)\r\n        RX errors 0  dropped 0  overruns 0  frame 0\r\n        TX packets 279689  bytes 26597112 (25.3 MiB)\r\n        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0\r\n\r\nlo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536\r\n        inet 127.0.0.1  netmask 255.0.0.0\r\n        inet6 ::1  prefixlen 128  scopeid 0x10<host>\r\n        loop  txqueuelen 1000  (Local Loopback)\r\n        RX packets 2412235  bytes 855436818 (815.8 MiB)\r\n        RX errors 0  dropped 0  overruns 0  frame 0\r\n        TX packets 2412235  bytes 855436818 (815.8 MiB)\r\n        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0\r\n[root@labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf [] /]#"
+  },
+  "ip -6 route show (2)": {
+    "command": "ip -6 route show",
+    "description": "Verify route ${ROUTE_IP} is present in routing table on worker wrk01f4hpa2r04u13.lk03.rh.man.hr",
+    "success": true,
+    "reason": null,
+    "validate": true,
+    "validation_criteria": "Verify route ${ROUTE_IP} is present on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.",
+    "validation_status": "failed",
+    "validation_failure_reason": "Route ${ROUTE_IP} missing on worker wrk01f4hpa2r04u13.lk03.rh.man.hr.",
+    "output": "2001:db8::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2001:db8:1000:1::10 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2001:db8:1000:1::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2001:db8:85a3::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2001:db8:abcd:10::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2001:db8:abcd:12::15 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2001:1db9::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:0:1a7::/64 dev http2 proto kernel metric 256 pref medium\r\n2401:4900:0:c003::bbff via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:0:c003::be1d via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:0:c003::be1e via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:0:c003::be5c via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:0:c003::be5d via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:0:c005::ccee via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::201 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::900 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2052 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2054 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2055 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2056 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2057 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:201 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:1c00 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:5a11 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:5a12 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:5a66 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:5a77 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:6a00 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:6a01 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:6a12 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:6a19 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:6a81 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:9a00 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:9a02 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:9a04 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8601::2:9a08 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:4:8603::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:1288 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:2355 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3002 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3004 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3009 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3223 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3225 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3226 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3312 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3353 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3361 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:3367 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:4002 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:4004 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:84:4409::3:9290 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900::/32 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2405:204:3003:2::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:40:437::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:40:3::45d via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:80:8003::1aa3 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2401:4900:80:8622::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2601:4900:4:8601::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2601:4900:4:8602::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2601:4900:4:8603::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2601:4900:4:8604::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2601:4900:4:8605::25a5 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2602:abcd:1000:1::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2606:4700:abcd:42::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2607:40:12:8801::aa0 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a00:f0:a10:7701::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a02:c0:200:6601::ef0 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a02:c0:200:6603::2bf2 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a02:d0:200:6608::1cf1 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a04:10:f0:2201::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a04:10:f0:2208::adf0 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:55ff:9000:100::10 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:55ff:9000:100::12 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:55ff:9000:100::14 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:55ff:9000:100::16 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:55ff:9000:100::18 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:55ff:9000:100::22 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\n2a10:66ee:9000:100::33 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\nfd00:abcd:12ef:34ce::/64 via 2401:4900:d0:46a6::1  dev http2 metric 1024 pref medium\r\nfd02:0:0:9::/64 dev eth0 proto kernel metric 256 pref medium\r\nfd02::/48 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium\r\nfd03::/112 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium\r\nfd69::5 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium\r\nfd98::/64 via fd02:0:0:9::1 dev eth0 metric 1024 pref medium\r\nfe80::/64 dev eth0 proto kernel metric 256 pref medium\r\nfe80::/64 dev http2 proto kernel metric 256 pref medium\r\ndefault via fd02:0:0:9::1 dev eth0 metric 1024 pref medium\r\ndefault via fe80::222:bdff:fef8:19ff dev http2 proto ra metric 1024 expires 1565sec hoplimit 64 pref medium\r\n[root@labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf [] /]#"
+  }
+}

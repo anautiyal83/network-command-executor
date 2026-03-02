@@ -1,0 +1,46 @@
+  {
+        "oc get pods -n nkapvick2ud1 | grep -i http2lb | awk '{print $1, $3}'": {
+          "command": "oc get pods -n nkapvick2ud1 | grep -i http2lb | awk '{print $1, $3}'",
+          "description": "Displays all http2lb pods deployed within the provided node namespace.",
+          "success": true,
+          "reason": null,
+          "validate": true,
+          "validation_criteria": "Check that all http2lb pods deployed in the provided node namespace are present and in a Running state.",
+          "validation_status": "success",
+          "validation_failure_reason": "http2lb pods found with status as running.",
+          "output": "labmannudm101-ausfudm-http2lb-788fff5ccf-nvbtf Running\r\nlabmannudm101-ausfudm-http2lb-788fff5ccf-pff6s Running\r\n[nokia@bastion ~]$"
+        },
+        "oc get pods -n nkapvick2ud1 -o wide | grep -i http2lb | awk '{print $7}'": {
+          "command": "oc get pods -n nkapvick2ud1 -o wide | grep -i http2lb | awk '{print $7}'",
+          "description": "Get http2lb worker node IPs",
+          "success": true,
+          "reason": null,
+          "validate": false,
+          "validation_criteria": null,
+          "validation_status": "skipped",
+          "validation_failure_reason": null,
+          "output": "wrk07f4hpa2r05u14.lk03.rh.man.hr\r\nwrk01f4hpa2r04u13.lk03.rh.man.hr\r\n[nokia@bastion ~]$"
+        },
+        "oc exec -it ${POD_NAME} -n nkapvick2ud1 -- bash -c \"ping -c 5 2401:4900:d0:46a6::1\"": {
+          "command": "oc exec -it ${POD_NAME} -n nkapvick2ud1 -- bash -c \"ping -c 5 2401:4900:d0:46a6::1\"",
+          "description": "Checks the reachability of the GatewayIP from the http2lb pod using the ping command.",
+          "success": true,
+          "reason": null,
+          "validate": true,
+          "validation_criteria": "Verify that the GatewayIP is reachable from http2lb pod.",
+          "validation_status": "failure",
+          "validation_failure_reason": "Gateway IP is not reachable from http2lb pod.",
+          "output": "bash: oc exec -it ${POD_NAME} -n nkapvick2ud1 -- bash -c \"ping -c 5 2401:4900:d0:46a6::1\": command not found\r\n[nokia@bastion ~]$"
+        },
+        "oc get pod -n nkapvick2ud1 -o wide | grep -Pv '\\s+([1-9])\\/\\1\\s'": {
+          "command": "oc get pod -n nkapvick2ud1 -o wide | grep -Pv '\\s+([1-9])\\/\\1\\s'",
+          "description": "Displays the list of worker nodes hosting the http2lb pods in the specified node namespace",
+          "success": true,
+          "reason": null,
+          "validate": false,
+          "validation_criteria": "Informational only; no validation required.",
+          "validation_status": "skipped",
+          "validation_failure_reason": null,
+          "output": "NAME                                                           READY   STATUS    RESTARTS       AGE    IP                 NODE                                 NOMINATED NODE   READINESS GATES\r\n[nokia@bastion ~]$"
+        }
+      }
